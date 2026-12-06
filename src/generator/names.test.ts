@@ -9,4 +9,15 @@ describe("toNames", () => {
       kebab: "lists",
     });
   });
+
+  it.each(["user-profile", "user_profile", "userProfile", "UserProfile"])(
+    'converts "%s" to the same three casings',
+    (input) => {
+      expect(toNames(input)).toEqual({
+        camel: "userProfile",
+        pascal: "UserProfile",
+        kebab: "user-profile",
+      });
+    },
+  );
 });
