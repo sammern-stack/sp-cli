@@ -20,4 +20,49 @@ describe("toNames", () => {
       });
     },
   );
+
+  const validateDigits: [
+    input: string,
+    expected: ReturnType<typeof toNames>,
+  ][] = [
+    [
+      "api-v2",
+      {
+        camel: "apiV2",
+        pascal: "ApiV2",
+        kebab: "api-v2",
+      },
+    ],
+    [
+      "apiV2",
+      {
+        camel: "apiV2",
+        pascal: "ApiV2",
+        kebab: "api-v2",
+      },
+    ],
+    [
+      "ApiV2",
+      {
+        camel: "apiV2",
+        pascal: "ApiV2",
+        kebab: "api-v2",
+      },
+    ],
+    [
+      "v2Api",
+      {
+        camel: "v2Api",
+        pascal: "V2Api",
+        kebab: "v2-api",
+      },
+    ],
+  ];
+
+  it.each(validateDigits)(
+    "digits stay on the word they belong to: %s",
+    (input, expected) => {
+      expect(toNames(input)).toEqual(expected);
+    },
+  );
 });
