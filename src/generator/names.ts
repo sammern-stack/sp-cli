@@ -1,21 +1,15 @@
 const WORD_BOUNDARY = /([a-z0-9])([A-Z])/g;
+const VALID_NAME = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/i;
+
+export const VALID_NAME_DESC = `-> Must start with a letter
+-> May contain only letters, numbers, hyphens, and underscores
+-> Must end with a letter or number
+-> Must not contain consecutive separators (for example, "first--second" or "first__second")`;
 
 export type Names = {
   camel: string;
   pascal: string;
   kebab: string;
-};
-
-export const toNames = (input: string): Names => {
-  const words = splitWords(input);
-
-  return {
-    camel: words
-      .map((word, index) => (index === 0 ? word : capitalize(word)))
-      .join(""),
-    pascal: words.map(capitalize).join(""),
-    kebab: words.join("-"),
-  };
 };
 
 const capitalize = (word: string): string => {
@@ -27,4 +21,22 @@ const splitWords = (input: string): string[] => {
     .replace(WORD_BOUNDARY, "$1-$2")
     .split(/[-_]/)
     .map((word) => word.toLowerCase());
+};
+
+const isValidName = (word: string): boolean => VALID_NAME.test(word);
+
+export const toNames = (input: string): Names => {
+  if (!isValidName(input)) {
+    const message = `Invalid name "${input}", should follow the rules:\n${VALID_NAME_DESC}`;
+    throw new Error(message);
+  }
+  const words = splitWords(input);
+
+  return {
+    camel: words
+      .map((word, index) => (index === 0 ? word : capitalize(word)))
+      .join(""),
+    pascal: words.map(capitalize).join(""),
+    kebab: words.join("-"),
+  };
 };

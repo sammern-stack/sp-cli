@@ -65,4 +65,19 @@ describe("toNames", () => {
       expect(toNames(input)).toEqual(expected);
     },
   );
+
+  const invalidNames = [
+    ["empty string", ""],
+    ["starts with digit", "2boards"],
+    ["starts with a separator", "-boards"],
+    ["has two separators in a row", "boards--api"],
+    ["has an invalid character (not a letter, digit, - or _)", "boa$rd!s"],
+  ];
+
+  it.each(invalidNames)(
+    "if invalid name such as %s was provided, it should throw",
+    (_description, input) => {
+      expect(() => toNames(input)).toThrow(/Invalid name/g);
+    },
+  );
 });
