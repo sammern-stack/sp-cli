@@ -1,42 +1,40 @@
-const WORD_BOUNDARY = /([a-z0-9])([A-Z])/g;
-const VALID_NAME = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/i;
+const WORD_BOUNDARY = /([a-z0-9])([A-Z])/g
+const VALID_NAME = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/i
 
 export const VALID_NAME_DESC = `-> Must start with a letter
 -> May contain only letters, numbers, hyphens, and underscores
 -> Must end with a letter or number
--> Must not contain consecutive separators (for example, "first--second" or "first__second")`;
+-> Must not contain consecutive separators (for example, "first--second" or "first__second")`
 
 export type Names = {
-  camel: string;
-  pascal: string;
-  kebab: string;
-};
+  camel: string
+  pascal: string
+  kebab: string
+}
 
 const capitalize = (word: string): string => {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-};
+  return word.charAt(0).toUpperCase() + word.slice(1)
+}
 
 const splitWords = (input: string): string[] => {
   return input
-    .replace(WORD_BOUNDARY, "$1-$2")
+    .replace(WORD_BOUNDARY, '$1-$2')
     .split(/[-_]/)
-    .map((word) => word.toLowerCase());
-};
+    .map((word) => word.toLowerCase())
+}
 
-const isValidName = (word: string): boolean => VALID_NAME.test(word);
+const isValidName = (word: string): boolean => VALID_NAME.test(word)
 
 export const toNames = (input: string): Names => {
   if (!isValidName(input)) {
-    const message = `Invalid name "${input}", should follow the rules:\n${VALID_NAME_DESC}`;
-    throw new Error(message);
+    const message = `Invalid name "${input}", should follow the rules:\n${VALID_NAME_DESC}`
+    throw new Error(message)
   }
-  const words = splitWords(input);
+  const words = splitWords(input)
 
   return {
-    camel: words
-      .map((word, index) => (index === 0 ? word : capitalize(word)))
-      .join(""),
-    pascal: words.map(capitalize).join(""),
-    kebab: words.join("-"),
-  };
-};
+    camel: words.map((word, index) => (index === 0 ? word : capitalize(word))).join(''),
+    pascal: words.map(capitalize).join(''),
+    kebab: words.join('-'),
+  }
+}
