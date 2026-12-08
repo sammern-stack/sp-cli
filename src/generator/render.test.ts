@@ -1,36 +1,34 @@
 import { describe, it, expect } from "vitest";
 import { render } from "./render.js";
-import { toNames } from "./names.js";
+import type { Names } from "./names.js";
 
 describe("render", () => {
+  const names: Names = {
+    camel: "userProfile",
+    pascal: "UserProfile",
+    kebab: "user-profile",
+  }
+
   it("returns template without placeholder unchanged", () => {
     const template = `export const something = () => {}`;
-    expect(render(template, toNames("boards"))).toBe(template);
+    expect(render(template, names)).toBe(template);
   });
 
-  it("returns template with all {{name}} becomes the camel-case name", () => {
-    const template = `export const {{name}} = () => { return { name: 'new {{name}}' } }`;
-    const names = {
-      camel: "board",
-      pascal: "Board",
-      kebab: "board",
-    };
+  it("replaces every {{name}} with the camel-case name", () => {
+    const template = `const {{name}} = create{{name}})`;
+    expect(render(template, names)).toBe(`const userProfile = create(userProfile)`);
+  });
+
+  it("replaces {{Name}} with pascal case and {{name-kebab}} with kebab case", () => {
+    const template = [
+      "import { {{Name}} } from './{{name-kebab}}.js'",
+      "export const {{name}} = new {{Name}}()",
+    ].join('\n')
     expect(render(template, names)).toBe(
-      `export const board = () => { return { name: 'new board' } }`,
-    );
-  });
-
-  it("returns template with all placeholders replaced with their respective casings", () => {
-    const template = `import { {{Name}} } from "./{{name-kebab}}";
-
-export const {{name}} = new {{Name}}();`;
-    const names = {
-      camel: "board",
-      pascal: "Board",
-      kebab: "board",
-    };
-    expect(render(template, names)).toBe(`import { Board } from "./board";
-
-export const board = new Board();`);
+      [
+        "import { UserProfile } from './user-profile.js'",
+        "export const userProfile = new UserProfile()",
+      ].join('\n'),
+    )
   });
 });
