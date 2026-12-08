@@ -8,15 +8,29 @@ describe("render", () => {
     expect(render(template, toNames("boards"))).toBe(template);
   });
 
-  it("returns template with every {{name}} becomes the camel-case name", () => {
-    const template = `export const {{name}} = () => { return { name: 'new {{name}}' } }`
+  it("returns template with all {{name}} becomes the camel-case name", () => {
+    const template = `export const {{name}} = () => { return { name: 'new {{name}}' } }`;
     const names = {
       camel: "board",
       pascal: "Board",
       kebab: "board",
-    }
+    };
     expect(render(template, names)).toBe(
-      `export const board = () => { return { name: 'new board' } }`
-    )
-  })
+      `export const board = () => { return { name: 'new board' } }`,
+    );
+  });
+
+  it("returns template with all placeholders replaced with their respective casings", () => {
+    const template = `import { {{Name}} } from "./{{name-kebab}}";
+
+export const {{name}} = new {{Name}}();`;
+    const names = {
+      camel: "board",
+      pascal: "Board",
+      kebab: "board",
+    };
+    expect(render(template, names)).toBe(`import { Board } from "./board";
+
+export const board = new Board();`);
+  });
 });
