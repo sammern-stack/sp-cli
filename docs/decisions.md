@@ -14,12 +14,14 @@ Add a new entry when a decision changes; don't rewrite old ones.
 into a command, a preset, a name and flags, and handle unknown flags and missing arguments.
 
 **Options considered.**
+
 - `util.parseArgs` (built into Node): no dependencies; subcommands and help text are written by hand.
 - `commander`: help, version, subcommands and typo suggestions built in; one dependency.
 
 **Decision.** `util.parseArgs` in strict mode (unknown flags throw).
 
 **Why.**
+
 - v0.1 has one command and a few flags, so hand-written routing is small.
 - Learning goal: see how a CLI works under the hood.
 - A globally installed CLI benefits from zero dependencies.
@@ -39,6 +41,7 @@ commander later means replacing one file.
 function names and type names.
 
 **Options considered.**
+
 - Template files on disk with placeholders, rendered by a small self-written function.
 - Templates as TypeScript functions returning template literals.
 - A template engine (EJS, Handlebars): ruled out, adds a dependency for features v0.1 doesn't need.
@@ -58,6 +61,7 @@ function names and type names.
   (`tsc` ignores non-`.ts` files).
 
 **Why.**
+
 - Templates read like the files they produce.
 - The preset folder format doubles as the future format for user-defined presets.
 - No logic in templates keeps them simple; variants become separate template files.
@@ -73,6 +77,7 @@ function names and type names.
 **Context.** sp needs to know where generated files go and what to do when a target file already exists.
 
 **Decision.**
+
 - **Project root** is the nearest folder with a `package.json`, found by walking up from the current
   directory. No `package.json` anywhere → clear error.
 - **Output folder** comes from the preset's `preset.json` (`"outDir": "src/modules/{{name-kebab}}"`),
@@ -86,6 +91,7 @@ function names and type names.
   - `--dry-run` / `-n` prints the plan instead of applying it.
 
 **Why.**
+
 - Overwriting silently destroys hand-edited files; skipping leaves a half-generated module.
 - All-or-nothing (atomicity) means a run either fully succeeds or changes nothing.
 - Separating plan from apply makes `--dry-run` show exactly what a real run would do, and lets
