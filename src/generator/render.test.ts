@@ -35,19 +35,20 @@ describe("render", () => {
   });
 
   const invalidPlaceholders = [
-    ["wrong case", "const {{NAME}} = 'hello, my name is {{name}}"],
-    ["wrong separator", "import { {{Name}} } from ./{{name_kebab}}.js"],
-    ["misspelling of real placeholder", "const {{mane}} = new {{Name}}()"],
-    [
-      "spaces inside the braces",
-      "import { {{Name}} } from ./{{name kebab}}.js",
-    ],
+    ["wrong case", "const {{NAME}} = 1"],
+    ["wrong separator", "import { x } from ./{{name_kebab}}.js"],
+    ["misspelling", "const {{nmae}} = 1"],
+    ["padding spaces", "const {{ name }} = 1"],
   ];
 
   it.each(invalidPlaceholders)(
-    "throws on unknown placeholders: %s",
-    (_desc, template) => {
+    "throws on an unknown placeholders: %s",
+    (_description, template) => {
       expect(() => render(template, names)).toThrow(/Unknown placeholder/);
     },
   );
+
+  it('names the unknown placeholder in the error message', () => {
+    expect(() => render('const {{nmae}} = 1', names)).toThrow('"{{nmae}}"')
+  });
 });
