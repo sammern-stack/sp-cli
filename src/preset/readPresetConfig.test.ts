@@ -9,8 +9,8 @@ describe('readPresetConfig', () => {
   it('returns an object with the properties from a valid preset.json', async () => {
     const config = await readPresetConfig(path.join(presetsDir, 'valid'))
     expect(config).toEqual({
-      description: "Test preset: a single module folder",
-      outDir: "src/modules/{{name-kebab}}",
+      description: 'Test preset: a single module folder',
+      outDir: 'src/modules/{{name-kebab}}',
     })
   })
 
