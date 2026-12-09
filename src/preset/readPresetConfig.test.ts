@@ -18,4 +18,24 @@ describe('readPresetConfig', () => {
     const unknownPresetDir = path.join(presetsDir, 'unknown')
     await expect(readPresetConfig(unknownPresetDir)).rejects.toThrow('preset.json not found')
   })
+
+  it('rejects with a clear message when the preset.json has invalid JSON format', async () => {
+    const invalidJsonPresetDir = path.join(presetsDir, 'invalid', 'invalid-json')
+    await expect(readPresetConfig(invalidJsonPresetDir)).rejects.toThrow('preset.json has invalid JSON format')
+  })
+
+  const invalidPresetDirs = [
+    ['missing-description', 'Missing the property "description"'],
+    ['missing-outDir', 'Missing the property "outDir"'],
+    ['not-object', 'preset.json is valid JSON but is not an object'],
+    ['wrong-outDir-type', 'Property "outDir" must be a string'],
+  ]
+
+  it.each(invalidPresetDirs)(
+    'rejects when preset.json contains invalid vaules or missing properties or isnt an object', 
+    async (invalidPresetDir, rejectionMessage) => {
+      const invalidPresetPath = path.join(presetsDir, 'invalid', invalidPresetDir)
+      await expect(readPresetConfig(invalidPresetPath)).rejects.toThrow(rejectionMessage)
+    }
+  )
 })
