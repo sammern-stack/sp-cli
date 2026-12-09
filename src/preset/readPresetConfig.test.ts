@@ -21,21 +21,21 @@ describe('readPresetConfig', () => {
 
   it('rejects with a clear message when the preset.json has invalid JSON format', async () => {
     const invalidJsonPresetDir = path.join(presetsDir, 'invalid', 'invalid-json')
-    await expect(readPresetConfig(invalidJsonPresetDir)).rejects.toThrow('preset.json has invalid JSON format')
+    await expect(readPresetConfig(invalidJsonPresetDir)).rejects.toThrow(
+      'preset.json has invalid JSON format',
+    )
   })
 
   const invalidPresetDirs = [
     ['missing-description', 'Missing the property "description"'],
     ['missing-outDir', 'Missing the property "outDir"'],
-    ['not-object', 'preset.json is valid JSON but is not an object'],
-    ['wrong-outDir-type', 'Property "outDir" must be a string'],
+    ['not-an-object', 'is valid JSON but is not an object'],
+    ['wrong-description-type', 'Property "description" must be a string'],
+    ['wrong-out-dir-type', 'Property "outDir" must be a string'],
   ]
 
-  it.each(invalidPresetDirs)(
-    'rejects when preset.json contains invalid vaules or missing properties or isnt an object', 
-    async (invalidPresetDir, rejectionMessage) => {
-      const invalidPresetPath = path.join(presetsDir, 'invalid', invalidPresetDir)
-      await expect(readPresetConfig(invalidPresetPath)).rejects.toThrow(rejectionMessage)
-    }
-  )
+  it.each(invalidPresetDirs)('rejects the %s preset', async (fixture, rejectionMessage) => {
+    const presetPath = path.join(presetsDir, 'invalid', fixture)
+    await expect(readPresetConfig(presetPath)).rejects.toThrow(rejectionMessage)
+  })
 })

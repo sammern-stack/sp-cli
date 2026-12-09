@@ -12,78 +12,71 @@ const isRecord = (input: unknown): input is Record<string, unknown> => {
   return typeof input === 'object' && input !== null && !Array.isArray(input)
 }
 
-function throwError(message: string): never {
-  throw new Error(message)
-}
-
-/**
- * Reads the file's content with `utf8` encoding
- * @param configPath the path towards the file (including the file)
- * @returns the content as plain string
- */
-const getConfigText = async (configPath: string): Promise<string> => {
+const readConfigText = async (configPath: string): Promise<string> => {
   try {
     return await readFile(configPath, 'utf8')
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
-      throwError(`Preset config file ${PRESET_CONFIG_FILE} not found: ${configPath}`)
+      throw new Error(`Preset config file ${PRESET_CONFIG_FILE} not found: ${configPath}`)
     }
     throw error
   }
 }
 
-/**
- * Parses the config's content
- * @param configText the config content
- * @param configPath the path towards the config file (including the file)
- * @returns the config content as unknown
- */
 const parseJson = (configText: string, configPath: string): unknown => {
   try {
-    const config: unknown = JSON.parse(configText)
-    return config
+    return JSON.parse(configText)
   } catch (error) {
     if (error instanceof SyntaxError) {
-      const position = /position\s(\d+)/.exec(error.message)
-      throwError(`preset.json has invalid JSON format at position ${position?.[1]} : ${configPath}`)
+      throw new Error(
+        `${PRESET_CONFIG_FILE} has invalid JSON format (${error.message}): ${configPath}`,
+        { cause: error },
+      )
     }
     throw error
   }
 }
 
-/**
- * Validates the given config content
- * @param config the config content after is parsed
- * @param configPath the path towards the config file (including the file)
- * @returns the typed config object
- */
+const readStringField = (
+  config: Record<string, unknown>,
+  field: keyof PresetConfig,
+  configPath: string,
+): string => {
+  const value = config[field]
+
+  if (value === undefined) {
+    throw new Error(`Missing the property "${field}": ${configPath}`)
+  }
+  if (typeof value !== 'string') {
+    throw new Error(`Property "${field}" must be a string: ${configPath}`)
+  }
+
+  return value
+}
+
 const toPresetConfig = (config: unknown, configPath: string): PresetConfig => {
-  const msg = (msg: string) => `${msg}: ${configPath}`
+  const formatMessage = (text: string) => `${text}: ${configPath}`
 
   if (!isRecord(config)) {
-    throwError(msg('preset.json is valid JSON but is not an object'))
-  }
-
-  if (typeof config.description !== 'string') {
-    if (config.description === undefined) throwError(msg('Missing the property "description"'))
-    else throwError(msg('Property "description" must be a string'))
-  }
-
-  if (typeof config.outDir !== 'string') {
-    if (config.outDir === undefined) throwError(msg('Missing the property "outDir"'))
-    else throwError(msg('Property "outDir" must be a string'))
+    throw new Error(formatMessage(`${PRESET_CONFIG_FILE} is valid JSON but is not an object`))
   }
 
   return {
-    description: config.description,
-    outDir: config.outDir,
+    description: readStringField(config, 'description', configPath),
+    outDir: readStringField(config, 'outDir', configPath),
   }
 }
 
+/**
+ * Reads `preset.json` from a preset folder and validates its shape.
+ *
+ * Throws (with the file path in the message) when the file is missing,
+ * is not valid JSON, or has a missing or non-string `description` / `outDir`.
+ */
 export const readPresetConfig = async (presetDir: string): Promise<PresetConfig> => {
   const configFilePath = path.join(presetDir, PRESET_CONFIG_FILE)
 
-  const configText = await getConfigText(configFilePath)
+  const configText = await readConfigText(configFilePath)
   const parsedConfig = parseJson(configText, configFilePath)
   const presetConfig = toPresetConfig(parsedConfig, configFilePath)
 
