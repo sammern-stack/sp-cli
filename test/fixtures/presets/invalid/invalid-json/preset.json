@@ -1,0 +1,4 @@
+{
+  "description": "Broken preset config: is an invalid json",
+  "outDir": "src/modules/{{name-kebab}}",
+

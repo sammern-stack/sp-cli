@@ -1,0 +1,4 @@
+{
+  "description": "Test preset: a single module folder",
+  "outDir": "src/modules/{{name-kebab}}"
+}
