@@ -1,1 +1,6 @@
-['Invalid preset config: not an object']
+[
+  { 
+    "description": "Invalid preset config: not an object",
+    "outDir": "src/modules/{{name-kebab}}"
+  }
+]
