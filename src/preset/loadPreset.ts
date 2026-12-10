@@ -21,12 +21,12 @@ const listPresetNames = async (presetsDir: string): Promise<string[]> => {
 
 /**
  * Loads the preset called `name` from `presetsDir`: its config and its templates.
- * @throws if the config is missing or invalid, or if there are no templates, or for unknown preset name
+ * @throws if the preset is unknown, its config is missing or invalid, or it has no templates
  */
 export const loadPreset = async (presetsDir: string, name: string): Promise<Preset> => {
-  const presets = await listPresetNames(presetsDir)
-  if (!presets.includes(name)) {
-    throw new Error(`Unknown preset name "${name}". Available presets: ${presets.join(', ')}`)
+  const presetsNames = await listPresetNames(presetsDir)
+  if (!presetsNames.includes(name)) {
+    throw new Error(`Unknown preset name "${name}". Available presets: ${presetsNames.join(', ')}`)
   }
 
   const presetDir = path.join(presetsDir, name)
