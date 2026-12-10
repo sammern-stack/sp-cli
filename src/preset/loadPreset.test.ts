@@ -32,4 +32,18 @@ describe('loadPreset', () => {
     const presetsDir = path.join(fixturesDir, 'invalid')
     await expect(loadPreset(presetsDir, 'no-templates')).rejects.toThrow('no template files')
   })
+
+  it('rejects on unknown preset name, list available presets on error message', async () => {
+    const presetsDir = path.join(fixturesDir, 'available')
+    await expect(loadPreset(presetsDir, 'modul')).rejects.toThrow(
+      'Unknown preset name "modul". Available presets: api, web',
+    )
+  })
+
+  it('rejects when preset name was provided as a path', async () => {
+    const presetsDir = path.join(fixturesDir, 'available')
+    await expect(loadPreset(presetsDir, '../valid/with-templates')).rejects.toThrow(
+      'Unknown preset name "../valid/with-templates"',
+    )
+  })
 })
