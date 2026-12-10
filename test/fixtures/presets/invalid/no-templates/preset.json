@@ -1,0 +1,4 @@
+{
+  "description": "Test preset: has no templates",
+  "outDir": "src/modules/{{name-kebab}"
+}
