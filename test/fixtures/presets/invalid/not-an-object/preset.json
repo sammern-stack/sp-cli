@@ -1,5 +1,5 @@
 [
-  { 
+  {
     "description": "Invalid preset config: not an object",
     "outDir": "src/modules/{{name-kebab}}"
   }
