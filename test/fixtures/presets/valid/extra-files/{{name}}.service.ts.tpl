@@ -1,1 +1,1 @@
-export const {{name}}}Service = () => {}
+export const {{name}}Service = () => {}
