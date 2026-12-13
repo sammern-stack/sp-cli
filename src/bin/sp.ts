@@ -9,6 +9,6 @@ try {
   const result = await run(spArgs, { cwd: process.cwd(), presetsDir })
   console.log(result)
 } catch (error) {
-  console.error(error)
+  console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1
 }
