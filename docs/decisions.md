@@ -97,6 +97,22 @@ function names and type names.
 - Separating plan from apply makes `--dry-run` show exactly what a real run would do, and lets
   the logic be tested without touching the disk.
 
+## 4. Location of presets when package gets installed
+
+**Date:** 2026-12-06
+**Status:** accepted
+
+**Decision.** Keep the built-in `presets/` directory at the package root, next to
+`dist/`, and resolve it from the installed package rather than from the caller's
+project directory.
+
+**Why.** `tsc` copies TypeScript output to `dist/` but does not copy non-`.ts`
+template files. Keeping `presets/` beside `dist/` makes the templates available in
+the published package without treating them as source code, and gives the CLI a
+stable path whether it is run from the repository, globally, or through `npx`.
+Presets remain owned by the CLI package and do not need to be copied into each
+user's project.
+
 ---
 
 ## Project defaults
