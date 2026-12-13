@@ -1,4 +1,3 @@
-import path from 'node:path'
 import { toNames } from '../generator/names.js'
 import { renderPreset } from '../generator/renderPreset.js'
 import { applyPlan } from '../plan/applyPlan.js'
@@ -12,8 +11,7 @@ export type RunOptions = {
   presetsDir: string
 }
 
-const listPaths = (projectRoot: string, plan: PlanEntry[]): string =>
-  plan.map((entry) => path.relative(projectRoot, entry.path)).join('\n')
+const listPaths = (plan: PlanEntry[]): string => plan.map((entry) => entry.relativePath).join('\n')
 
 /**
  * Runs a command from start to finish.
@@ -28,7 +26,7 @@ export const run = async (argv: string[], options: RunOptions): Promise<string> 
   const projectRoot = findProjectRoot(options.cwd)
   const files = renderPreset(preset, names)
   const plan = buildPlan(projectRoot, files)
-  const paths = listPaths(projectRoot, plan)
+  const paths = listPaths(plan)
 
   if (args.dryRun) return `Would create:\n${paths}`
 

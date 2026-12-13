@@ -21,25 +21,29 @@ describe('buildPlan', () => {
     const listsDir = path.join(tempDir, 'src', 'modules', 'lists')
     await mkdir(listsDir, { recursive: true })
     await writeFile(path.join(listsDir, 'lists.service.ts'), '')
+    const originalListServicePath = 'src/modules/lists/lists.service.ts'
+    const originalListControllerPath = 'src/modules/lists/lists.controller.ts'
     const files: RenderedFile[] = [
       {
-        path: 'src/modules/lists/lists.service.ts',
+        path: originalListServicePath,
         content: 'export const listsService = new ListsService()',
       },
       {
-        path: 'src/modules/lists/lists.controller.ts',
+        path: originalListControllerPath,
         content: 'export const listsController = new ListsController()',
       },
     ]
     expect(buildPlan(tempDir, files)).toEqual([
       {
-        path: path.join(tempDir, 'src', 'modules', 'lists', 'lists.service.ts'),
+        path: path.join(listsDir, 'lists.service.ts'),
         content: 'export const listsService = new ListsService()',
+        relativePath: originalListServicePath,
         exists: true,
       },
       {
-        path: path.join(tempDir, 'src', 'modules', 'lists', 'lists.controller.ts'),
+        path: path.join(listsDir, 'lists.controller.ts'),
         content: 'export const listsController = new ListsController()',
+        relativePath: originalListControllerPath,
         exists: false,
       },
     ])
