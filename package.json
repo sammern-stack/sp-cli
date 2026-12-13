@@ -1,6 +1,6 @@
 {
   "name": "@sammern-stack/sp-cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A configurable code generator CLI",
   "private": true,
   "type": "module",
@@ -15,6 +15,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "prepack": "npm run build",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
