@@ -4,6 +4,13 @@
   "description": "A configurable code generator CLI",
   "private": true,
   "type": "module",
+  "files": [
+    "dist",
+    "presets"
+  ],
+  "bin": {
+    "sp": "./dist/bin/sp.js"
+  },
   "engines": {
     "node": ">=20"
   },
