@@ -23,11 +23,13 @@ describe('applyPlan', () => {
       {
         path: path.join(listsDir, 'lists.service.ts'),
         content: 'export const listsService = new ListsService()',
+        relativePath: 'src/modules/lists/lists.service.ts',
         exists: false,
       },
       {
         path: path.join(listsDir, 'lists.controller.ts'),
         content: 'export const listsController = new ListsController()',
+        relativePath: 'src/modules/lists/lists.controller.ts',
         exists: false,
       },
     ]
@@ -51,15 +53,24 @@ describe('applyPlan', () => {
       {
         path: serviceFile,
         content: 'export const listsService = new Service()',
+        relativePath: 'src/modules/lists/lists.service.ts',
         exists: true,
       },
       {
         path: controllerFile,
         content: 'export const listsController = new ListsController()',
+        relativePath: 'src/modules/lists/lists.controller.ts',
         exists: false,
       },
     ]
-    await expect(applyPlan(plan)).rejects.toThrow(serviceFile)
+    const error = await applyPlan(plan).catch((err: Error) => err)
+    expect(error?.message).toBe(
+      [
+        'These files already exist:',
+        'src/modules/lists/lists.service.ts',
+        'Use --force to overwrite them.',
+      ].join('\n'),
+    )
     expect(await readFile(serviceFile, 'utf8')).toBe(original)
     expect(existsSync(controllerFile)).toBe(false)
   })
@@ -75,11 +86,13 @@ describe('applyPlan', () => {
       {
         path: serviceFile,
         content: 'export const listsService = new Service()',
+        relativePath: 'src/modules/lists/lists.service.ts',
         exists: true,
       },
       {
         path: controllerFile,
         content: 'export const listsController = new ListsController()',
+        relativePath: 'src/modules/lists/lists.controller.ts',
         exists: false,
       },
     ]

@@ -21,7 +21,7 @@ export const applyPlan = async (
   { force = false }: PlanOptions = {},
 ): Promise<void> => {
   if (!force) {
-    const existingPaths = plan.filter((entry) => entry.exists).map((entry) => entry.path)
+    const existingPaths = plan.filter((entry) => entry.exists).map((entry) => entry.relativePath)
     if (existingPaths.length > 0) {
       throw new Error(
         `These files already exist:\n${existingPaths.join('\n')}\nUse --force to overwrite them.`,
