@@ -97,6 +97,22 @@ function names and type names.
 - Separating plan from apply makes `--dry-run` show exactly what a real run would do, and lets
   the logic be tested without touching the disk.
 
+## 4. Presets live at the package root
+
+**Date:** 2026-12-13
+**Status:** accepted. Replaces the "copied next to `dist/`" step of decision 2.
+
+**Context.** `tsc` only outputs `.js` files, so the `.tpl` templates are never copied into `dist/`.
+
+**Decision.** Keep `presets/` at the package root, next to `dist/`. The bin file finds it from its own
+location (`import.meta.url`), not from the user's current folder. `"files"` in `package.json`
+publishes both.
+
+**Why.**
+
+- No build step to copy files, so nothing can get out of sync.
+- The path is the same whether sp runs from the repo, from `npm link` or from a global install.
+
 ---
 
 ## Project defaults
