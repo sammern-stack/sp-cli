@@ -97,21 +97,21 @@ function names and type names.
 - Separating plan from apply makes `--dry-run` show exactly what a real run would do, and lets
   the logic be tested without touching the disk.
 
-## 4. Location of presets when package gets installed
+## 4. Presets live at the package root
 
-**Date:** 2026-12-06
-**Status:** accepted
+**Date:** 2026-12-13
+**Status:** accepted. Replaces the "copied next to `dist/`" step of decision 2.
 
-**Decision.** Keep the built-in `presets/` directory at the package root, next to
-`dist/`, and resolve it from the installed package rather than from the caller's
-project directory.
+**Context.** `tsc` only outputs `.js` files, so the `.tpl` templates are never copied into `dist/`.
 
-**Why.** `tsc` copies TypeScript output to `dist/` but does not copy non-`.ts`
-template files. Keeping `presets/` beside `dist/` makes the templates available in
-the published package without treating them as source code, and gives the CLI a
-stable path whether it is run from the repository, globally, or through `npx`.
-Presets remain owned by the CLI package and do not need to be copied into each
-user's project.
+**Decision.** Keep `presets/` at the package root, next to `dist/`. The bin file finds it from its own
+location (`import.meta.url`), not from the user's current folder. `"files"` in `package.json`
+publishes both.
+
+**Why.**
+
+- No build step to copy files, so nothing can get out of sync.
+- The path is the same whether sp runs from the repo, from `npm link` or from a global install.
 
 ---
 
