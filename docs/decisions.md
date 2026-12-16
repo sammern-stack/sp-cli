@@ -113,6 +113,97 @@ publishes both.
 - No build step to copy files, so nothing can get out of sync.
 - The path is the same whether sp runs from the repo, from `npm link` or from a global install.
 
+## 5. Local presets overrides built-ins
+
+**Date:** 2026-12-16
+**Status:** accepted
+
+**Context:**
+
+- `sp` first will check if the user has a custom preset directory named `sp-presets` and read the presets from there, otherwise will fallback to its built-in presets
+- location of `sp-presets` is at the project root (the folder of the nearest `package.json`)
+
+**Decision:**
+
+- **Automatic:** Let `sp` read automatically for a local preset directory
+- **Not Manual** Decided that letting the user specify witch presets to use with a the flag `--use-local` will have to add it on every command and will become noise
+- **Module mention** After we create a module or using `--dry-run` together with the files `sp` will also mention witch preset directory will use `Preset: module (built-in/local)`
+
+## 6. The `module` preset follows the taskboard`s layout
+
+**Date:** 2026-12-16
+**Status:** accepted
+
+**Context:** `sp` built-in presets follows my preferred layout for said presets, taskboard project is the project that will shape most of the `sp` built-in presets
+
+**Decision:**
+
+- **CRUD actions:** database related content will have full working CURD operation with one `name` field
+- **tests:** test files will have a skeleton ready with `it.todo('...')` as placeholders
+
+**Why:**
+
+- presets files must pass ESlint and with `tsc`, leave empty interfaces or unused variables will fail
+- test files with empty tests like `it('...', () => {})` when running them they will all pass for nothing `it.todo('...')` will keep them green but will be kept at the summary at the end `3 todos`
+
+**Prerequisites:**
+
+- project must have installed the following dependencies:
+  - `express`
+  - `mongoose`
+  - `vitest`
+  - `zod`
+  - shared code from [decision 8](#8-shared-code-is-imported-not-copied)
+  - the `validate` middleware (not a preset yet)
+  - the `NotFoundError` (not a preset yet)
+
+## 7. Singular input, generated plural
+
+**Date:** 2026-12-16
+**Status:** accepted. this decision supersedes the decision 2 at `No automatic singular to plural`
+
+**Context:** `sp` needs both versions of the word for types, plural api calls etc.
+
+**Decision**
+
+- `sp` will use the following plural rules
+  - 'list' -> 'lists' : + s
+  - 'story' -> 'stories': consonant + y -> ies
+  - 'key' -> 'keys': vowel + y -> ys
+  - 'box' -> 'boxes': x, s, ch, sh -> + es
+- irregular words like `person` will need to use the flag `--plural` like `--plural people`
+- new placeholders continuing from [decision 2](#2-template-format-tpl-files-with---placeholders)
+  - `{{NAME}}`: `user-profile` -> `USER_PROFILE`
+
+## 8. Shared code is imported, not copied
+
+**Date:** 2026-12-16
+**Status:** accepted
+
+**Context:** taskboard `boards` modules contains code that isn't specific to the `boards` module, instead of coping it on every module, move it under a shared file
+
+**Decision**
+
+- current shared code will move under `server/src/shared/schemas/` and templates will import it
+- shared code will go into a `shared` preset in the future
+
+**Consequence**
+
+- Taskboard will have to refactor the code before applying new templates
+
+## 9. New routes are registered by hand
+
+**Date:** 2026-12-16
+**Status:** accepted
+
+**Context:** `sp` prints next steps after a new module is created
+
+**Decision**
+
+- `sp` current version (v0.2) will not going to start editing files since is a big task.
+- After a command is ran will print next steps related to the command
+  - `make` will say to register the new module's routes at `src/routes/index.ts`
+
 ---
 
 ## Project defaults
