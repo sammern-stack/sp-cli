@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { tmpdir } from 'node:os'
-import { writeFile, readFile, rm, mkdtemp } from 'node:fs/promises'
+import { writeFile, readFile, rm, mkdtemp, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -36,9 +36,40 @@ describe('run', () => {
     })
     expect(filesToCreate).toBe(
       [
+        'Preset: with-templates (built-in)',
         'Would create:',
         'src/modules/user-profile/userProfile.controller.ts',
         'src/modules/user-profile/userProfile.service.ts',
+      ].join('\n'),
+    )
+    expect(existsSync(path.join(tempDir, 'src', 'modules'))).toBe(false)
+  })
+
+  it("uses the project's local preset when sp-presets has one", async () => {
+    const localPresetDir = path.join(tempDir, 'sp-presets', 'with-templates')
+    await mkdir(localPresetDir, { recursive: true })
+    await writeFile(
+      path.join(localPresetDir, 'preset.json'),
+      `{
+  "description": "local preset",
+  "outDir": "src/modules/{{name-kebab}}"
+}`,
+    )
+    await writeFile(
+      path.join(localPresetDir, '{{name}}.constants.ts.tpl'),
+      'export const {{NAME}} = 1',
+    )
+
+    const filesToCreate = await run(['make', 'with-templates', 'user-profile', '--dry-run'], {
+      cwd: tempDir,
+      presetsDir,
+    })
+
+    expect(filesToCreate).toBe(
+      [
+        'Preset: with-templates (local)',
+        'Would create:',
+        'src/modules/user-profile/userProfile.constants.ts',
       ].join('\n'),
     )
     expect(existsSync(path.join(tempDir, 'src', 'modules'))).toBe(false)

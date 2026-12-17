@@ -2,6 +2,7 @@ import { toNames } from '../generator/names.js'
 import { renderPreset } from '../generator/renderPreset.js'
 import { applyPlan } from '../plan/applyPlan.js'
 import { buildPlan, type PlanEntry } from '../plan/buildPlan.js'
+import { choosePresetsDir } from '../preset/choosePresetsDir.js'
 import { loadPreset } from '../preset/loadPreset.js'
 import { findProjectRoot } from '../project/findProjectRoot.js'
 import { parseCliArgs } from './parseCliArgs.js'
@@ -21,15 +22,17 @@ const listPaths = (plan: PlanEntry[]): string => plan.map((entry) => entry.relat
  */
 export const run = async (argv: string[], options: RunOptions): Promise<string> => {
   const args = parseCliArgs(argv)
-  const preset = await loadPreset(options.presetsDir, args.preset)
-  const names = toNames(args.name, args.plural)
   const projectRoot = findProjectRoot(options.cwd)
+  const { presetsDir, source } = choosePresetsDir(projectRoot, options.presetsDir, args.preset)
+  const preset = await loadPreset(presetsDir, args.preset)
+  const names = toNames(args.name, args.plural)
   const files = renderPreset(preset, names)
   const plan = buildPlan(projectRoot, files)
+  const header = `Preset: ${args.preset} (${source})`
   const paths = listPaths(plan)
 
-  if (args.dryRun) return `Would create:\n${paths}`
+  if (args.dryRun) return `${header}\nWould create:\n${paths}`
 
   await applyPlan(plan, { force: args.force })
-  return `Created:\n${paths}`
+  return `${header}\nCreated:\n${paths}`
 }
