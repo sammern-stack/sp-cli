@@ -1,3 +1,5 @@
+import { pluralize } from './plural.js'
+
 const WORD_BOUNDARY = /([a-z0-9])([A-Z])/g
 const VALID_NAME = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/i
 
@@ -10,6 +12,10 @@ export type Names = {
   camel: string
   pascal: string
   kebab: string
+  constant: string
+  pluralCamel: string
+  pluralPascal: string
+  pluralKebab: string
 }
 
 const capitalize = (word: string): string => {
@@ -23,18 +29,51 @@ const splitWords = (input: string): string[] => {
     .map((word) => word.toLowerCase())
 }
 
-const isValidName = (word: string): boolean => VALID_NAME.test(word)
+const pluralizeLastWord = (words: string[]): string[] => [
+  ...words.slice(0, -1),
+  ...words.slice(-1).map(pluralize),
+]
 
-export const toNames = (input: string): Names => {
-  if (!isValidName(input)) {
-    const message = `Invalid name "${input}", should follow the rules:\n${VALID_NAME_DESC}`
-    throw new Error(message)
+const isValidName = (word: string): boolean => {
+  return VALID_NAME.test(word)
+}
+
+const toCamelCase = (words: string[]): string => {
+  return words.map((word, index) => (index === 0 ? word : capitalize(word))).join('')
+}
+
+const toPascalCase = (words: string[]): string => {
+  return words.map(capitalize).join('')
+}
+
+const toKebabCase = (words: string[]): string => {
+  return words.join('-')
+}
+
+const toConstantCase = (words: string[]): string => {
+  return words.map((word) => word.toUpperCase()).join('_')
+}
+
+const throwInvalidName = (description: string): never => {
+  throw new Error(`${description}, should follow the rules\n${VALID_NAME_DESC}`)
+}
+
+export const toNames = (input: string, plural?: string): Names => {
+  if (!isValidName(input)) throwInvalidName(`Invalid name "${input}"`)
+  if (plural !== undefined && !isValidName(plural)) {
+    throwInvalidName(`Invalid plural name "${plural}"`)
   }
+
   const words = splitWords(input)
+  const pluralWords = plural === undefined ? pluralizeLastWord(words) : splitWords(plural)
 
   return {
-    camel: words.map((word, index) => (index === 0 ? word : capitalize(word))).join(''),
-    pascal: words.map(capitalize).join(''),
-    kebab: words.join('-'),
+    camel: toCamelCase(words),
+    pascal: toPascalCase(words),
+    kebab: toKebabCase(words),
+    constant: toConstantCase(words),
+    pluralCamel: toCamelCase(pluralWords),
+    pluralPascal: toPascalCase(pluralWords),
+    pluralKebab: toKebabCase(pluralWords),
   }
 }

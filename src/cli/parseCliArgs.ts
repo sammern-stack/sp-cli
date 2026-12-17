@@ -6,9 +6,10 @@ export type CliArgs = {
   name: string
   dryRun: boolean
   force: boolean
+  plural: string | undefined
 }
 
-const USAGE = 'Usage: sp make <preset> <name>'
+const USAGE = 'Usage: sp make <preset> <name> [--plural <name>] [--dry-run] [--force]'
 
 /**
  * Parses the words after `sp` into a command, its arguments and flags.
@@ -20,6 +21,7 @@ export const parseCliArgs = (argv: string[]): CliArgs => {
     options: {
       ['dry-run']: { type: 'boolean', short: 'n' },
       force: { type: 'boolean', short: 'f' },
+      plural: { type: 'string' },
     },
     allowPositionals: true,
     strict: true,
@@ -40,5 +42,6 @@ export const parseCliArgs = (argv: string[]): CliArgs => {
     name,
     dryRun: values['dry-run'] ?? false,
     force: values.force ?? false,
+    plural: values.plural,
   }
 }
