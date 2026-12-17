@@ -7,6 +7,10 @@ describe('render', () => {
     camel: 'userProfile',
     pascal: 'UserProfile',
     kebab: 'user-profile',
+    constant: 'USER_PROFILE',
+    pluralCamel: 'userProfiles',
+    pluralPascal: 'UserProfiles',
+    pluralKebab: 'user-profiles',
   }
 
   it('returns template without placeholder unchanged', () => {
@@ -33,7 +37,7 @@ describe('render', () => {
   })
 
   const invalidPlaceholders = [
-    ['wrong case', 'const {{NAME}} = 1'],
+    ['wrong case', 'const {{NAME-kebab}} = 1'],
     ['wrong separator', 'import { x } from ./{{name_kebab}}.js'],
     ['misspelling', 'const {{nmae}} = 1'],
     ['padding spaces', 'const {{ name }} = 1'],
@@ -48,5 +52,26 @@ describe('render', () => {
 
   it('names the unknown placeholder in the error message', () => {
     expect(() => render('const {{nmae}} = 1', names)).toThrow('"{{nmae}}"')
+  })
+
+  const newPluralPlaceholders = [
+    ['{{names}}', 'const {{names}} = 1', 'const userProfiles = 1'],
+    ['{{Names}}', 'const {{Names}} = 1', 'const UserProfiles = 1'],
+    ['{{names-kebab}}', "const path = './{{names-kebab}}'", "const path = './user-profiles'"],
+  ]
+
+  it.each(newPluralPlaceholders)(
+    'replaces %s with the plural name in that casing',
+    (_placeholder, example, expected) => {
+      expect(render(example, names)).toBe(expected)
+    },
+  )
+
+  it('replaces {{NAME}} with the constant-case name', () => {
+    expect(render('const {{NAME}} = 1', names)).toBe('const USER_PROFILE = 1')
+  })
+
+  it('replaces {{name}} and {{names}} separately in the same template', () => {
+    expect(render("const {{name}} = '{{names}}'", names)).toBe("const userProfile = 'userProfiles'")
   })
 })

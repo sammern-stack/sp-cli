@@ -6,6 +6,10 @@ const PLACEHOLDER_TO_CASING: Record<string, keyof Names> = {
   name: 'camel',
   Name: 'pascal',
   'name-kebab': 'kebab',
+  NAME: 'constant',
+  names: 'pluralCamel',
+  Names: 'pluralPascal',
+  'names-kebab': 'pluralKebab',
 }
 const ALLOWED_PLACEHOLDERS = Object.keys(PLACEHOLDER_TO_CASING)
   .map((key) => `{{${key}}}`)
