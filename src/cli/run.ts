@@ -22,7 +22,7 @@ const listPaths = (plan: PlanEntry[]): string => plan.map((entry) => entry.relat
 export const run = async (argv: string[], options: RunOptions): Promise<string> => {
   const args = parseCliArgs(argv)
   const preset = await loadPreset(options.presetsDir, args.preset)
-  const names = toNames(args.name)
+  const names = toNames(args.name, args.plural)
   const projectRoot = findProjectRoot(options.cwd)
   const files = renderPreset(preset, names)
   const plan = buildPlan(projectRoot, files)

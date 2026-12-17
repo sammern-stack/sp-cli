@@ -72,7 +72,7 @@ describe('toNames', () => {
     ['has an invalid character (not a letter, digit, - or _)', 'boa$rd!s'],
   ]
 
-  it.each(invalidNames)('throws when the name %s is provided', (_description, input) => {
+  it.each(invalidNames)('throws when the name %s', (_description, input) => {
     expect(() => toNames(input)).toThrow(/Invalid name/)
   })
 
@@ -94,5 +94,26 @@ describe('toNames', () => {
   it('applies the es plural rule to the last word', () => {
     const result = toNames('tax-box')
     expect(result.pluralKebab).toBe('tax-boxes')
+  })
+
+  it('uses the given plural for the plural forms only', () => {
+    expect(toNames('person', 'people')).toMatchObject({
+      camel: 'person',
+      pluralCamel: 'people',
+      pluralPascal: 'People',
+      pluralKebab: 'people',
+    })
+  })
+
+  it('splits a multi-word plural into every plural casing', () => {
+    expect(toNames('sales-person', 'sales-people')).toMatchObject({
+      pluralCamel: 'salesPeople',
+      pluralPascal: 'SalesPeople',
+      pluralKebab: 'sales-people',
+    })
+  })
+
+  it('throws naming the plural when the plural is invalid', () => {
+    expect(() => toNames('person', '2people')).toThrow('Invalid plural name "2people"')
   })
 })

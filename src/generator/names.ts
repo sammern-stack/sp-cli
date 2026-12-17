@@ -29,6 +29,11 @@ const splitWords = (input: string): string[] => {
     .map((word) => word.toLowerCase())
 }
 
+const pluralizeLastWord = (words: string[]): string[] => [
+  ...words.slice(0, -1),
+  ...words.slice(-1).map(pluralize),
+]
+
 const isValidName = (word: string): boolean => {
   return VALID_NAME.test(word)
 }
@@ -49,13 +54,18 @@ const toConstantCase = (words: string[]): string => {
   return words.map((word) => word.toUpperCase()).join('_')
 }
 
-export const toNames = (input: string): Names => {
-  if (!isValidName(input)) {
-    const message = `Invalid name "${input}", should follow the rules:\n${VALID_NAME_DESC}`
-    throw new Error(message)
+const throwInvalidName = (description: string): never => {
+  throw new Error(`${description}, should follow the rules\n${VALID_NAME_DESC}`)
+}
+
+export const toNames = (input: string, plural?: string): Names => {
+  if (!isValidName(input)) throwInvalidName(`Invalid name "${input}"`)
+  if (plural !== undefined && !isValidName(plural)) {
+    throwInvalidName(`Invalid plural name "${plural}"`)
   }
+
   const words = splitWords(input)
-  const pluralWords = [...words.slice(0, -1), ...words.slice(-1).map(pluralize)]
+  const pluralWords = plural === undefined ? pluralizeLastWord(words) : splitWords(plural)
 
   return {
     camel: toCamelCase(words),
