@@ -1,4 +1,4 @@
 {
   "description": "Module preset: a blueprint for creating modules when using ExpressJS",
-  "outDir": "src/modules/{{name-kebab}}"
+  "outDir": "src/modules/{{names-kebab}}"
 }
