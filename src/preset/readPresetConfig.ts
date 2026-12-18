@@ -6,6 +6,7 @@ const PRESET_CONFIG_FILE = 'preset.json'
 export type PresetConfig = {
   description: string
   outDir: string
+  nextSteps: string[]
 }
 
 const isRecord = (input: unknown): input is Record<string, unknown> => {
@@ -54,6 +55,21 @@ const readStringField = (
   return value
 }
 
+const readStringArrayField = (
+  config: Record<string, unknown>,
+  field: keyof PresetConfig,
+  configPath: string,
+): string[] => {
+  const value = config[field]
+
+  if (value === undefined) return []
+  if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) {
+    throw new Error(`Property "${field}" must be an array of strings: ${configPath}`)
+  }
+
+  return value
+}
+
 const toPresetConfig = (config: unknown, configPath: string): PresetConfig => {
   const formatMessage = (text: string) => `${text}: ${configPath}`
 
@@ -64,14 +80,15 @@ const toPresetConfig = (config: unknown, configPath: string): PresetConfig => {
   return {
     description: readStringField(config, 'description', configPath),
     outDir: readStringField(config, 'outDir', configPath),
+    nextSteps: readStringArrayField(config, 'nextSteps', configPath),
   }
 }
 
 /**
  * Reads `preset.json` from a preset folder and validates its shape.
  *
- * Throws (with the file path in the message) when the file is missing,
- * is not valid JSON, or has a missing or non-string `description` / `outDir`.
+ * Throws (with the file path in the message) when the file is missing, is not valid JSON,
+ * has a missing or non-string `description` / `outDir`, or a `nextSteps` that isn't a string array.
  */
 export const readPresetConfig = async (presetDir: string): Promise<PresetConfig> => {
   const configFilePath = path.join(presetDir, PRESET_CONFIG_FILE)

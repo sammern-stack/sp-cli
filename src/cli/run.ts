@@ -1,18 +1,51 @@
-import { toNames } from '../generator/names.js'
+import { toNames, type Names } from '../generator/names.js'
+import { render } from '../generator/render.js'
 import { renderPreset } from '../generator/renderPreset.js'
 import { applyPlan } from '../plan/applyPlan.js'
 import { buildPlan, type PlanEntry } from '../plan/buildPlan.js'
-import { choosePresetsDir } from '../preset/choosePresetsDir.js'
-import { loadPreset } from '../preset/loadPreset.js'
+import { choosePresetsDir, type SelectedPresetsDir } from '../preset/choosePresetsDir.js'
+import { loadPreset, type Preset } from '../preset/loadPreset.js'
 import { findProjectRoot } from '../project/findProjectRoot.js'
-import { parseCliArgs } from './parseCliArgs.js'
+import { parseCliArgs, type CliArgs } from './parseCliArgs.js'
 
 export type RunOptions = {
   cwd: string
   presetsDir: string
 }
 
+type RunMessage = {
+  presetName: string
+  source: SelectedPresetsDir['source']
+  paths: string
+  nextSteps: string[]
+  isDryRun: boolean
+}
+
 const listPaths = (plan: PlanEntry[]): string => plan.map((entry) => entry.relativePath).join('\n')
+
+const renderSteps = (steps: string[], names: Names): string =>
+  steps.map((step) => `- ${render(step, names)}`).join('\n')
+
+const buildRunMessage = ({
+  presetName,
+  source,
+  paths,
+  nextSteps,
+  isDryRun,
+}: RunMessage): string => {
+  const lines = [`Preset: ${presetName} (${source})`]
+
+  if (isDryRun) {
+    lines.push('Would create:', paths)
+  } else {
+    lines.push('Created:', paths)
+    if (nextSteps.length > 0) {
+      lines.push('Next steps:', ...nextSteps.map((step) => `- ${step}`))
+    }
+  }
+
+  return lines.join('\n')
+}
 
 /**
  * Runs a command from start to finish.
@@ -26,13 +59,15 @@ export const run = async (argv: string[], options: RunOptions): Promise<string> 
   const { presetsDir, source } = choosePresetsDir(projectRoot, options.presetsDir, args.preset)
   const preset = await loadPreset(presetsDir, args.preset)
   const names = toNames(args.name, args.plural)
-  const files = renderPreset(preset, names)
-  const plan = buildPlan(projectRoot, files)
-  const header = `Preset: ${args.preset} (${source})`
-  const paths = listPaths(plan)
+  const plan = buildPlan(projectRoot, renderPreset(preset, names))
 
-  if (args.dryRun) return `${header}\nWould create:\n${paths}`
+  if (!args.dryRun) await applyPlan(plan, { force: args.force })
 
-  await applyPlan(plan, { force: args.force })
-  return `${header}\nCreated:\n${paths}`
+  return buildRunMessage({
+    presetName: args.preset,
+    source,
+    paths: listPaths(plan),
+    nextSteps: preset.config.nextSteps.map((step) => render(step, names)),
+    isDryRun: args.dryRun,
+  })
 }

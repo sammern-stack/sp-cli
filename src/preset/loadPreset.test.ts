@@ -14,6 +14,7 @@ describe('loadPreset', () => {
       config: {
         description: 'Test preset: a single module folder',
         outDir: 'src/modules/{{name-kebab}}',
+        nextSteps: [],
       },
       templates: [
         {
