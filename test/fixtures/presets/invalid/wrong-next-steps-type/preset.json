@@ -1,0 +1,5 @@
+{
+  "description": "Test preset: providing next steps",
+  "outDir": "src/module/{{name-kebab}}",
+  "nextSteps": "At src/routes/index.ts register the new route with router.use('/{{names-kebab}}', create{{Name}}Router(...))"
+}

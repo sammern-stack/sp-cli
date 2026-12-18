@@ -11,6 +11,17 @@ describe('readPresetConfig', () => {
     expect(config).toEqual({
       description: 'Test preset: a single module folder',
       outDir: 'src/modules/{{name-kebab}}',
+      nextSteps: [],
+    })
+  })
+
+  it('reads the "nextSteps" when it is present', async () => {
+    const config = await readPresetConfig(path.join(presetsDir, 'valid', 'with-next-steps'))
+    expect(config).toMatchObject({
+      nextSteps: [
+        "Register the router in src/routes/index.ts: router.use('/{{names-kebab}}', create{{Name}}Router(...))",
+        'Add the new routes to the OpenAPI docs',
+      ],
     })
   })
 
@@ -32,6 +43,7 @@ describe('readPresetConfig', () => {
     ['not-an-object', 'is valid JSON but is not an object'],
     ['wrong-description-type', 'Property "description" must be a string'],
     ['wrong-out-dir-type', 'Property "outDir" must be a string'],
+    ['wrong-next-steps-type', 'Property "nextSteps" must be an array of strings'],
   ]
 
   it.each(invalidPresetDirs)('rejects the %s preset', async (fixture, rejectionMessage) => {
