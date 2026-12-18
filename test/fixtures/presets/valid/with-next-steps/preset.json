@@ -1,0 +1,8 @@
+{
+  "description": "Test preset: providing next steps",
+  "outDir": "src/modules/{{name-kebab}}",
+  "nextSteps": [
+    "Register the router in src/routes/index.ts: router.use('/{{names-kebab}}', create{{Name}}Router(...))",
+    "Add the new routes to the OpenAPI docs"
+  ]
+}
