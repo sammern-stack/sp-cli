@@ -1,0 +1,5 @@
+export const {{NAME}}_NAME_MAX_LENGTH = 100
+
+export const {{NAME}}_COLLECTION_DEFAULT_PAGE = 1
+export const {{NAME}}_COLLECTION_DEFAULT_LIMIT = 20
+export const {{NAME}}_COLLECTION_MAX_LIMIT = 100

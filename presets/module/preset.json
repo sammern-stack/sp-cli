@@ -1,4 +1,10 @@
 {
   "description": "Module preset: a blueprint for creating modules when using ExpressJS",
-  "outDir": "src/modules/{{name-kebab}}"
+  "outDir": "src/modules/{{names-kebab}}",
+  "nextSteps": [
+    "Import the module in src/routes/index.ts:\n  import { createMongo{{Name}}Repository } from '../modules/{{names-kebab}}/{{names-kebab}}.repository.mongo.js'\n  import { create{{Name}}Service } from '../modules/{{names-kebab}}/{{names-kebab}}.service.js'\n  import { create{{Name}}Router } from '../modules/{{names-kebab}}/{{names-kebab}}.routes.js'",
+    "Wire and mount it in the same file:\n  const {{name}}Service = create{{Name}}Service(createMongo{{Name}}Repository())\n  router.use('/{{names-kebab}}', create{{Name}}Router({{name}}Service))",
+    "Format the generated files from the project root: npm run format:server",
+    "Document the /{{names-kebab}} endpoints in src/docs/openapi.ts"
+  ]
 }
