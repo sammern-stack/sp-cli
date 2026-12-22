@@ -1,17 +1,6 @@
-import { describe, it, beforeEach, afterEach, vi } from 'vitest'
-import { create{{Name}}Service, type {{Name}}Service } from './{{names-kebab}}.service.js'
-import { createFake{{Name}}Repository } from './{{names-kebab}}.repository.fake.js'
+import { describe, it } from 'vitest'
 
 describe('{{name}} service', () => {
-  let service: {{Name}}Service
-
-  beforeEach(() => {
-    vi.useFakeTimers()
-    service = create{{Name}}Service(createFake{{Name}}Repository())
-  })
-
-  afterEach(() => vi.useRealTimers())
-
   describe('create', () => {
     it.todo('returns the new {{name}} with the given name')
   })
