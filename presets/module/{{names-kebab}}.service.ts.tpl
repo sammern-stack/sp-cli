@@ -2,7 +2,7 @@ import { NotFoundError } from '../../shared/errors/customErrors.js'
 import {
   {{NAME}}_COLLECTION_DEFAULT_PAGE,
   {{NAME}}_COLLECTION_DEFAULT_LIMIT
-} from '{{names-kebab}}.constants.js'
+} from './{{names-kebab}}.constants.js'
 import type {
   Create{{Name}}Input,
   Update{{Name}}Input,

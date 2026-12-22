@@ -6,6 +6,7 @@ import {
   {{name}}CollectionQuerySchema
 } from './{{names-kebab}}.schema.js'
 import { idParamSchema } from '../../shared/schemas/objectId.schema.js'
+import { create{{Name}}Controller } from './{{names-kebab}}.controller.js'
 import type { {{Name}}Service } from './{{names-kebab}}.service.js'
 
 export const create{{Name}}Router = (service: {{Name}}Service) => {

@@ -1,11 +1,5 @@
 import { describe, it } from 'vitest'
 
-// const invalidStringValues = [
-//   ['empty string', ''],
-//   ['string with only spaces', '  '],
-//   ['string with over the character limit', 'a'.repeat({{NAME}}_NAME_MAX_LENGTH + 1)]
-// ]
-
 describe('create{{Name}}Schema', () => {
   it.todo('passes with a valid name')
 
