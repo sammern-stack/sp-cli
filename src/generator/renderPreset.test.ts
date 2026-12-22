@@ -9,7 +9,7 @@ describe('renderPreset', () => {
     config: {
       description: 'Test preset: render preset',
       outDir: 'src/modules/{{name-kebab}}',
-      nextSteps: ['register route at src/routes/index.ts']
+      nextSteps: ['register route at src/routes/index.ts'],
     },
     templates: [
       {
