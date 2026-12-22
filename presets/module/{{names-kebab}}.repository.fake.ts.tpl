@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import type { {{Name}}, {{Name}}Repository } from './{{names-kebab}}.types.js'
 
-export function createFake{{Name}}Repository(): {{Name}}Repository {
+export const createFake{{Name}}Repository = (): {{Name}}Repository => {
   const {{names}} = new Map<string, {{Name}}>()
 
   return {
